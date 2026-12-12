@@ -1,0 +1,7 @@
+# Mac and editor files
+.DS_Store
+.claude/
+
+# Original full-size photos stay private: they hold GPS location data.
+# The site only uses the cropped intro-* and lightbox-* versions.
+images/kim-*.jpeg

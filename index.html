@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kim Rosner</title>
+  <meta name="description" content="Kim Rosner is an artist and teacher who paints and leads classes and workshops from her studio in Cardiff-by-the-Sea, California.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ovo&display=swap" rel="stylesheet">
+
+  <style>
+    /* ------------------------- Scaling System by Osmo [https://osmo.supply/] -------------------------  */
+
+    /* Desktop */
+    :root {
+      --size-unit: 16; /* body font-size in design - no px */
+      --size-container-ideal: 1440; /* screen-size in design - no px */
+      --size-container-min: 992px;
+      --size-container-max: 1920px;
+      --size-container: clamp(var(--size-container-min), 100vw, var(--size-container-max));
+      --size-font: calc(var(--size-container) / (var(--size-container-ideal) / var(--size-unit)));
+    }
+
+    /* Tablet */
+    @media screen and (max-width: 991px) {
+      :root {
+        --size-container-ideal: 834; /* screen-size in design - no px */
+        --size-container-min: 768px;
+        --size-container-max: 991px;
+      }
+    }
+
+    /* Mobile Landscape */
+    @media screen and (max-width: 767px) {
+      :root {
+        --size-container-ideal: 550; /* screen-size in design - no px */
+        --size-container-min: 480px;
+        --size-container-max: 767px;
+      }
+    }
+
+    /* Mobile Portrait */
+    @media screen and (max-width: 479px) {
+      :root {
+        --size-container-ideal: 390; /* screen-size in design - no px */
+        --size-container-min: 320px;
+        --size-container-max: 479px;
+      }
+    }
+
+    /* ------------------------- Site ------------------------- */
+
+    :root {
+      --color-bg: #ffffff;
+      --color-text: #111111;
+      --color-placeholder: #c4c4c4;
+
+      /* Intro type, in em of the scaled body size (1em = 16px at each design width) */
+      --intro-size: 4em;           /* 64px @ 1440 */
+      --intro-width: 75vw;
+
+      /* Image placeholders, relative to the intro font size (3:1) */
+      --media-height: 0.84em;
+      --media-width: calc(var(--media-height) * 3);
+      --media-radius: 0.2em;
+
+      /* Lightbox: every photo opens at the same 4:3 shape */
+      --ease: cubic-bezier(0.625, 0.05, 0, 1); /* Osmo easing */
+      --lightbox-width: 70vw;
+    }
+
+    @media screen and (max-width: 991px) {
+      :root { --intro-size: 2.75em; } /* 44px @ 834 */
+    }
+
+    @media screen and (max-width: 767px) {
+      :root { --intro-size: 2.25em; --intro-width: 82vw; --lightbox-width: 90vw; } /* 36px @ 550 */
+    }
+
+    @media screen and (max-width: 479px) {
+      :root { --intro-size: 2em; --intro-width: 86vw; } /* 32px @ 390 */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: "Ovo", Georgia, serif;
+      font-size: var(--size-font);
+      background: var(--color-bg);
+      color: var(--color-text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    .page {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4em 0;
+    }
+
+    .intro {
+      width: var(--intro-width);
+      margin: 0;
+      font-weight: 400;
+      font-size: var(--intro-size);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    /* Image placeholder that sits inline with the text */
+    .intro-media {
+      display: inline-block;
+      vertical-align: -0.1em;
+      width: var(--media-width);
+      height: var(--media-height);
+      margin: 0 0.06em;
+      padding: 0;
+      border: 0;
+      border-radius: var(--media-radius);
+      background: var(--color-placeholder);
+      overflow: hidden;
+      font: inherit;
+      color: inherit;
+      cursor: zoom-in;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nowrap { white-space: nowrap; }
+
+    .intro-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .intro-media:focus { outline: none; }
+    .intro-media:focus-visible {
+      outline: 2px solid var(--color-text);
+      outline-offset: 3px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      pointer-events: none;      /* hover mode: the pointer stays on the photo underneath */
+      visibility: hidden;
+      transition: visibility 0s linear 0.5s;
+    }
+
+    .lightbox.is-open {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .lightbox.is-pinned {        /* opened by click, tap or keyboard: click anywhere to close */
+      pointer-events: auto;
+      cursor: zoom-out;
+    }
+
+    .lightbox-backdrop {
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.5s var(--ease);
+    }
+
+    .lightbox.is-open .lightbox-backdrop { opacity: 1; }
+
+    .lightbox-frame {
+      position: relative;
+      margin: 0;
+      width: min(var(--lightbox-width), calc(80vh * 4 / 3));
+      width: min(var(--lightbox-width), calc(80svh * 4 / 3));
+      aspect-ratio: 4 / 3;
+      border-radius: 1em;
+      overflow: hidden;
+      background: var(--color-placeholder);
+      box-shadow: 0 1.5em 4em rgba(17, 17, 17, 0.18);
+      will-change: transform, clip-path, opacity;
+    }
+
+    .lightbox-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lightbox, .lightbox-backdrop { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="intro">
+      Kim is an artist, teacher, and proud grandma of&nbsp;three.
+      <button class="intro-media" type="button" data-media data-full="images/lightbox-1.jpg" aria-haspopup="dialog" aria-label="Kim with two of her grandkids"><img src="images/intro-1.jpg" srcset="images/intro-1.jpg 1x, images/intro-1@2x.jpg 2x" width="450" height="150" alt=""></button>
+      She paints and leads classes and workshops
+      <button class="intro-media" type="button" data-media data-full="images/lightbox-2.jpg" aria-haspopup="dialog" aria-label="Kim in her painting studio"><img src="images/intro-2.jpg" srcset="images/intro-2.jpg 1x, images/intro-2@2x.jpg 2x" width="450" height="150" alt=""></button>
+      from her studio in the
+      <!-- Hover interaction for this phrase comes later -->
+      <span data-phrase>world&rsquo;s kookiest <span class="nowrap">surf-and-sun town
+      <button class="intro-media" type="button" data-media data-full="images/lightbox-3.jpg" aria-haspopup="dialog" aria-label="Sunset over the ocean in Cardiff-by-the-Sea"><img src="images/intro-3.jpg" srcset="images/intro-3.jpg 1x, images/intro-3@2x.jpg 2x" width="450" height="150" alt=""></button></span></span>
+      <br>
+      <span class="nowrap">Cardiff-by-the-Sea,</span> California.
+    </h1>
+  </main>
+
+  <div class="lightbox" data-lightbox role="dialog" aria-hidden="true">
+    <div class="lightbox-backdrop"></div>
+    <figure class="lightbox-frame"><img data-lightbox-img alt=""></figure>
+  </div>
+
+  <script>
+    // Lightbox: every photo opens at the same 4:3 shape, growing out of its
+    // spot in the text. Mouse: hover to preview, click to keep it open.
+    // Touch and keyboard: tap or press to open, tap anywhere or Esc to close.
+    (() => {
+      const triggers = [...document.querySelectorAll('[data-media][data-full]')];
+      const box = document.querySelector('[data-lightbox]');
+      const frame = box.querySelector('.lightbox-frame');
+      const img = box.querySelector('[data-lightbox-img]');
+      const EASE = 'cubic-bezier(0.625, 0.05, 0, 1)'; // Osmo easing
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let current = null;
+      let pinned = false;
+      let anims = [];
+
+      // Preload the large photos so the first hover is instant
+      triggers.forEach((el) => { const i = new Image(); i.src = el.dataset.full; });
+
+      const stop = () => { anims.forEach((a) => a.cancel()); anims = []; };
+      const ms = (n) => (reduce.matches ? 0 : n);
+
+      // Where the frame sits when it is shrunk onto the small photo
+      function thumbState(el) {
+        const t = el.getBoundingClientRect();
+        const f = frame.getBoundingClientRect(); // measured with no animation applied
+        const s = t.width / f.width;
+        const dx = (t.left + t.width / 2) - (f.left + f.width / 2);
+        const dy = (t.top + t.height / 2) - (f.top + f.height / 2);
+        const inset = Math.max(0, (f.height - t.height / s) / 2);
+        const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) / s;
+        return {
+          transform: `translate(${dx}px, ${dy}px) scale(${s})`,
+          clipPath: `inset(${inset}px 0px round ${r}px)`,
+        };
+      }
+
+      function openState() {
+        const r = parseFloat(getComputedStyle(frame).borderTopLeftRadius);
+        return { transform: 'translate(0px, 0px) scale(1)', clipPath: `inset(0px 0px round ${r}px)` };
+      }
+
+      function open(el, pin) {
+        if (current === el) { if (pin) setPinned(true); return; }
+        stop();
+        current = el;
+        setPinned(pin);
+        img.src = el.dataset.full;
+        box.setAttribute('aria-label', el.getAttribute('aria-label'));
+        box.setAttribute('aria-hidden', 'false');
+        box.classList.add('is-open');
+        anims = [
+          frame.animate([thumbState(el), openState()], { duration: ms(650), easing: EASE, fill: 'both' }),
+          frame.animate({ opacity: [0, 1] }, { duration: ms(200), fill: 'both' }),
+        ];
+      }
+
+      function close() {
+        if (!current) return;
+        const el = current;
+        current = null;
+        setPinned(false);
+        stop();
+        box.classList.remove('is-open');
+        box.setAttribute('aria-hidden', 'true');
+        anims = [
+          frame.animate([openState(), thumbState(el)], { duration: ms(500), easing: EASE, fill: 'both' }),
+          frame.animate({ opacity: [1, 0] }, { duration: ms(150), delay: ms(350), fill: 'both' }),
+        ];
+      }
+
+      function setPinned(on) {
+        pinned = !!on;
+        box.classList.toggle('is-pinned', pinned);
+      }
+
+      triggers.forEach((el) => {
+        el.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' && !pinned) open(el, false);
+        });
+        el.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse' && !pinned && current === el) close();
+        });
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (pinned && current === el) close();
+          else open(el, true);
+        });
+      });
+
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+      // Exposed for testing in the console: __lightbox(0) / __lightbox(null)
+      window.__lightbox = (i) => (i === null ? close() : open(triggers[i], true));
+    })();
+  </script>
+</body>
+</html>
